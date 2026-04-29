@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArduinoLearn — Master Electronics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #13161e;
+  --surface2: #1a1e28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #00e5a0;
+  --accent-dim: rgba(0,229,160,0.12);
+  --accent-glow: rgba(0,229,160,0.25);
+  --accent2: #7c6af7;
+  --accent2-dim: rgba(124,106,247,0.15);
+  --orange: #ff7a45;
+  --orange-dim: rgba(255,122,69,0.12);
+  --text: #f0f2f7;
+  --muted: #6b7280;
+  --muted2: #9ca3af;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Instrument Sans', sans-serif;
+  --display: 'Syne', sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; line-height: 1.6; }
+
+/* ─── NOISE GRAIN ─── */
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size: 150px;
+}
+
+/* ─── AUTH SCREEN ─── */
+#auth-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 1;
+}
+.auth-glow {
+  position: absolute; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+  pointer-events: none; top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+.auth-box {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 52px 48px; width: 420px; max-width: 95vw;
+  position: relative; z-index: 2;
+  box-shadow: 0 0 0 1px rgba(0,229,160,0.05), 0 40px 80px rgba(0,0,0,0.5);
+}
+.auth-logo-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 32px;
+}
+.auth-logo-icon {
+  width: 36px; height: 36px; background: var(--accent); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-logo-icon svg { width: 20px; height: 20px; }
+.auth-wordmark { font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: -0.5px; }
+.auth-wordmark span { color: var(--accent); }
+.auth-heading { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: -1px; margin-bottom: 6px; }
+.auth-sub { color: var(--muted2); font-size: 14px; margin-bottom: 32px; }
+
+.tab-row { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 28px; }
+.tab-btn {
+  flex: 1; padding: 9px; text-align: center; font-size: 13px; font-weight: 600;
+  font-family: var(--sans); cursor: pointer; border: none; background: transparent;
+  border-radius: 7px; color: var(--muted2); transition: all .2s; letter-spacing: 0.3px;
+}
+.tab-btn.active { background: var(--accent); color: #0d0f14; }
+
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.field input {
+  width: 100%; background: var(--bg); border: 1px solid var(--border2); border-radius: 10px;
+  padding: 13px 16px; color: var(--text); font-family: var(--sans); font-size: 14px;
+  outline: none; transition: border .2s, box-shadow .2s;
+}
+.field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.field input::placeholder { color: var(--muted); }
+
+.btn-main {
+  width: 100%; background: var(--accent); color: #0d0f14; border: none; border-radius: 10px;
+  padding: 14px; font-family: var(--display); font-size: 15px; font-weight: 600; cursor: pointer;
+  margin-top: 4px; transition: all .2s; letter-spacing: 0.5px;
+}
+.btn-main:hover { background: #00ffb4; transform: translateY(-1px); box-shadow: 0 8px 24px var(--accent-glow); }
+.btn-main:active { transform: translateY(0); }
+
+.auth-feedback { font-size: 13px; text-align: center; margin-top: 14px; min-height: 18px; border-radius: 8px; padding: 0 8px; }
+.auth-feedback.err { color: #ff6b6b; }
+.auth-feedback.ok { color: var(--accent); }
+
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.auth-divider span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+.demo-btn {
+  width: 100%; background: transparent; border: 1px solid var(--border2); border-radius: 10px;
+  padding: 12px; font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted2);
+  cursor: pointer; transition: all .2s;
+}
+.demo-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+/* ─── APP LAYOUT ─── */
+#app { display: none; min-height: 100vh; position: relative; z-index: 1; }
+
+/* ─── TOPBAR ─── */
+.topbar {
+  height: 60px; background: rgba(13,15,20,0.85); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border); display: flex; align-items: center;
+  padding: 0 24px; gap: 0; position: sticky; top: 0; z-index: 100;
+}
+.topbar-logo { display: flex; align-items: center; gap: 10px; margin-right: 24px; }
+.topbar-logo-icon { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.topbar-logo-icon svg { width: 16px; height: 16px; }
+.topbar-wordmark { font-family: var(--display); font-size: 16px; font-weight: 600; letter-spacing: -0.5px; }
+.topbar-wordmark span { color: var(--accent); }
+
+.nav-pills { display: flex; gap: 2px; flex: 1; overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; }
+.nav-pills::-webkit-scrollbar { display: none; }
+.nav-pill {
+  padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+  white-space: nowrap; border: none; background: transparent; color: var(--muted2);
+  transition: all .2s; font-family: var(--sans);
+}
+.nav-pill:hover { color: var(--text); background: var(--surface2); }
+.nav-pill.active { background: var(--accent-dim); color: var(--accent); }
+
+.topbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.user-badge {
+  display: flex; align-items: center; gap: 8px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 24px; padding: 5px 14px 5px 5px;
+}
+.user-avatar {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--accent);
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+  font-weight: 700; color: #0d0f14; font-family: var(--display);
+}
+.user-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.xp-chip { background: var(--accent-dim); border: 1px solid rgba(0,229,160,0.2); border-radius: 20px; padding: 4px 10px; font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 600; }
+.logout-link { font-size: 12px; color: var(--muted); background: none; border: none; cursor: pointer; transition: color .2s; }
+.logout-link:hover { color: #ff6b6b; }
+
+/* ─── MAIN LAYOUT ─── */
+.app-body { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 230px; background: var(--surface); border-right: 1px solid var(--border);
+  padding: 20px 0; flex-shrink: 0; overflow-y: auto; position: sticky;
+  top: 60px; height: calc(100vh - 60px);
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+.sb-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 2.5px; text-transform: uppercase; padding: 16px 20px 8px; }
+.sb-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 20px; cursor: pointer;
+  font-size: 13px; color: var(--muted2); transition: all .2s; border: none;
+  background: none; width: 100%; text-align: left; font-family: var(--sans); border-right: 2px solid transparent;
+}
+.sb-item:hover { color: var(--text); background: var(--surface2); }
+.sb-item.active { color: var(--accent); background: var(--accent-dim); border-right-color: var(--accent); }
+.sb-item.done { color: var(--text); }
+.sb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border2); flex-shrink: 0; transition: background .2s; }
+.sb-item.done .sb-dot { background: var(--accent); }
+.sb-item.active .sb-dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.sb-xp { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-left: auto; }
+
+.content { flex: 1; padding: 36px 40px; max-width: 880px; overflow: hidden; }
+
+/* ─── COMMON COMPONENTS ─── */
+.pg-header { margin-bottom: 32px; }
+.pg-header h1 { font-family: var(--display); font-size: 28px; font-weight: 700; letter-spacing: -0.8px; margin-bottom: 6px; }
+.pg-header p { color: var(--muted2); font-size: 15px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 24px; margin-bottom: 14px; transition: border-color .2s, box-shadow .2s;
+}
+.card:hover { border-color: var(--border2); }
+.card-title { font-family: var(--display); font-size: 16px; font-weight: 600; margin-bottom: 4px; letter-spacing: -0.3px; }
+.card-sub { font-size: 12px; color: var(--muted2); }
+.card-body { font-size: 14px; color: var(--muted2); line-height: 1.7; }
+
+.badge {
+  display: inline-flex; align-items: center; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; gap: 4px;
+}
+.badge-green { background: rgba(0,229,160,0.12); color: var(--accent); border: 1px solid rgba(0,229,160,0.2); }
+.badge-purple { background: var(--accent2-dim); color: #a89cf7; border: 1px solid rgba(124,106,247,0.2); }
+.badge-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(255,122,69,0.2); }
+.badge-red { background: rgba(255,107,107,0.12); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2); }
+.badge-gray { background: var(--surface2); color: var(--muted2); border: 1px solid var(--border); }
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: #0d0f14;
+  border: none; border-radius: var(--radius-sm); padding: 10px 20px; font-family: var(--display);
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all .2s; letter-spacing: 0.3px;
+}
+.btn-primary:hover { background: #00ffb4; box-shadow: 0 4px 16px var(--accent-glow); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 6px; background: transparent;
+  border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 9px 18px;
+  font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted2);
+  cursor: pointer; transition: all .2s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+/* ─── PROGRESS BAR ─── */
+.progress-bar { height: 4px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #00b8ff); border-radius: 4px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+
+/* ─── DASHBOARD ─── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 20px 0 28px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden; }
+.stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+.stat-card.green::after { background: var(--accent); }
+.stat-card.purple::after { background: var(--accent2); }
+.stat-card.orange::after { background: var(--orange); }
+.stat-card.blue::after { background: #00b8ff; }
+.stat-num { font-family: var(--display); font-size: 36px; font-weight: 700; letter-spacing: -2px; color: var(--text); line-height: 1; margin-bottom: 4px; }
+.stat-label { font-size: 11px; color: var(--muted2); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+/* ─── LESSON VIEW ─── */
+.lesson-content h2 { font-family: var(--display); font-size: 22px; font-weight: 600; margin: 28px 0 10px; letter-spacing: -0.5px; }
+.lesson-content h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.8px; }
+.lesson-content p { margin-bottom: 14px; font-size: 15px; line-height: 1.8; color: #c9cdd8; }
+.lesson-content ul, .lesson-content ol { padding-left: 20px; margin-bottom: 14px; }
+.lesson-content li { margin-bottom: 6px; font-size: 15px; color: #c9cdd8; line-height: 1.7; }
+.lesson-content strong { color: var(--text); font-weight: 500; }
+
+.tip-box {
+  background: var(--accent-dim); border: 1px solid rgba(0,229,160,0.2); border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 14px 18px; margin: 18px 0; font-size: 14px; color: #a8f0d8;
+}
+
+.code-block {
+  background: #0a0c12; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius);
+  padding: 20px 22px; margin: 16px 0; font-family: var(--mono); font-size: 13px; line-height: 1.8;
+  overflow-x: auto; position: relative;
+}
+.code-block::before { content: 'ARDUINO'; position: absolute; top: 12px; right: 14px; font-size: 9px; letter-spacing: 2px; color: var(--muted); font-family: var(--mono); }
+.kw { color: #c792ea; }
+.fn { color: #82aaff; }
+.str { color: #c3e88d; }
+.cm { color: #4a5568; font-style: italic; }
+.num { color: #f78c6c; }
+
+.lesson-nav { display: flex; gap: 10px; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+
+/* ─── QUIZ ─── */
+.quiz-q { font-family: var(--display); font-size: 19px; font-weight: 600; margin-bottom: 24px; line-height: 1.4; letter-spacing: -0.3px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.quiz-opt {
+  padding: 15px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border2); cursor: pointer;
+  font-size: 14px; transition: all .2s; background: var(--surface2); text-align: left;
+  color: var(--text); font-family: var(--sans); font-weight: 500;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.quiz-opt.correct { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.quiz-opt.wrong { border-color: #ff6b6b; background: rgba(255,107,107,0.1); color: #ff6b6b; }
+.quiz-feedback { font-size: 14px; padding: 14px 18px; border-radius: var(--radius-sm); margin-bottom: 16px; }
+.quiz-feedback.ok { background: var(--accent-dim); border: 1px solid rgba(0,229,160,0.2); color: var(--accent); }
+.quiz-feedback.err { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.2); color: #ff8a8a; }
+.quiz-score-big { font-family: var(--display); font-size: 72px; font-weight: 700; color: var(--accent); text-align: center; line-height: 1; letter-spacing: -4px; }
+
+/* ─── GLOSSARY ─── */
+.gloss-search {
+  width: 100%; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius);
+  padding: 14px 18px; color: var(--text); font-family: var(--sans); font-size: 14px;
+  outline: none; margin-bottom: 20px; transition: all .2s;
+}
+.gloss-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.gloss-search::placeholder { color: var(--muted); }
+.gloss-item { border-bottom: 1px solid var(--border); padding: 18px 0; }
+.gloss-term { font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+.gloss-def { font-size: 14px; color: var(--muted2); line-height: 1.7; }
+
+/* ─── COMPONENTS GRID ─── */
+.comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.comp-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 18px; cursor: pointer; transition: all .2s; text-align: center; position: relative; overflow: hidden;
+}
+.comp-card::after { content: ''; position: absolute; inset: 0; background: var(--accent); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.comp-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,229,160,0.1); }
+.comp-emoji { font-size: 36px; margin-bottom: 12px; display: block; }
+.comp-name { font-family: var(--display); font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.comp-type-badge { display: inline-flex; }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+  z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--surface); border: 1px solid var(--border2); border-radius: 20px; padding: 36px;
+  max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,160,0.05);
+  transform: translateY(16px); transition: transform .25s;
+}
+.modal-overlay.open .modal-box { transform: translateY(0); }
+.modal-box::-webkit-scrollbar { width: 4px; }
+.modal-box::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+.modal-close { float: right; background: var(--surface2); border: 1px solid var(--border); color: var(--muted2); font-size: 16px; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; margin-top: -6px; margin-left: 12px; }
+.modal-close:hover { color: var(--text); border-color: var(--border2); }
+
+/* ─── MODAL TABS ─── */
+.modal-tabs { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 4px; gap: 4px; margin: 18px 0; }
+.modal-tab { flex: 1; padding: 8px; text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; background: transparent; border: none; color: var(--muted2); transition: all .2s; border-radius: 7px; font-family: var(--sans); }
+.modal-tab.active { background: var(--accent); color: #0d0f14; }
+
+/* ─── WIRING ─── */
+.wiring-step { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.wiring-step:last-child { border-bottom: none; }
+.wiring-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #0d0f14; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: var(--display); }
+.wiring-text { font-size: 14px; line-height: 1.6; color: var(--muted2); flex: 1; }
+.wiring-text strong { color: var(--accent); font-family: var(--mono); font-size: 12px; }
+.wiring-note { font-size: 12px; color: var(--muted); margin-top: 6px; background: var(--surface2); border-radius: 6px; padding: 6px 10px; border-left: 2px solid var(--border2); }
+
+/* ─── CODE PLAYGROUND ─── */
+.playground-editor {
+  width: 100%; background: #0a0c12; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius);
+  padding: 20px; font-family: var(--mono); font-size: 13px; color: #e0e0f0;
+  line-height: 1.8; min-height: 300px; outline: none; resize: vertical; tab-size: 2;
+}
+.playground-editor:focus { border-color: var(--border2); }
+.playground-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.playground-output {
+  background: #0a0c12; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius);
+  padding: 16px 20px; font-family: var(--mono); font-size: 12px; color: var(--accent);
+  margin-top: 12px; min-height: 100px; white-space: pre-wrap; line-height: 1.7;
+}
+.select-styled {
+  background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 9px 14px; color: var(--text); font-family: var(--sans); font-size: 13px; outline: none; cursor: pointer;
+}
+
+/* ─── QUICK REF GRID ─── */
+.ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.ref-item { background: var(--surface2); border-radius: var(--radius-sm); padding: 14px; }
+.ref-fn { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 5px; word-break: break-all; }
+.ref-desc { font-size: 12px; color: var(--muted2); }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; background: var(--surface); border: 1px solid var(--accent);
+  border-radius: var(--radius-sm); padding: 12px 20px; font-size: 14px; color: var(--accent);
+  z-index: 500; transform: translateY(80px); opacity: 0; transition: all .3s; pointer-events: none;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4); font-weight: 600;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .content { padding: 20px 16px; }
+  .comp-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .auth-box { padding: 36px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-glow"></div>
+  <div class="auth-box">
+    <div class="auth-logo-row">
+      <div class="auth-logo-icon">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 2L13 8H18L14 12L15.5 18L10 15L4.5 18L6 12L2 8H7L10 2Z" fill="#0d0f14"/>
+        </svg>
+      </div>
+      <div class="auth-wordmark">Arduino<span>Learn</span></div>
+    </div>
+    <div class="auth-heading" id="auth-heading">Welcome back</div>
+    <div class="auth-sub" id="auth-sub">Sign in to resume your learning journey</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="auth-user" placeholder="e.g. maker123" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <div class="field" id="email-field" style="display:none">
+      <label>Email <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <input type="email" id="auth-email" placeholder="you@example.com" />
+    </div>
+
+    <button class="btn-main" onclick="handleAuth()">Continue →</button>
+    <div class="auth-feedback" id="auth-feedback"></div>
+
+    <div class="auth-divider"><span>or</span></div>
+    <button class="demo-btn" onclick="demoLogin()">Demo — sign in as guest</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     APP
+═══════════════════════════════════════ -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 2L13 8H18L14 12L15.5 18L10 15L4.5 18L6 12L2 8H7L10 2Z" fill="#0d0f14"/>
+        </svg>
+      </div>
+      <div class="topbar-wordmark">Arduino<span>Learn</span></div>
+    </div>
+    <div class="nav-pills">
+      <button class="nav-pill active" onclick="goTo('dashboard')">Dashboard</button>
+      <button class="nav-pill" onclick="goTo('lessons')">Lessons</button>
+      <button class="nav-pill" onclick="goTo('components')">Components</button>
+      <button class="nav-pill" onclick="goTo('projects')">Projects</button>
+      <button class="nav-pill" onclick="goTo('code')">Playground</button>
+      <button class="nav-pill" onclick="goTo('quiz')">Quiz</button>
+      <button class="nav-pill" onclick="goTo('glossary')">Glossary</button>
+    </div>
+    <div class="topbar-right">
+      <div class="xp-chip" id="xp-chip">0 XP</div>
+      <div class="user-badge">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <span class="user-name" id="user-name-display">Guest</span>
+      </div>
+      <button class="logout-link" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// ── SERVER SIMULATION (localStorage)
+// ═══════════════════════════════════════
+const Server = {
+  _key: 'al_users_v2',
+  _getUsers() { try { return JSON.parse(localStorage.getItem(this._key)) || {}; } catch { return {}; } },
+  _saveUsers(u) { localStorage.setItem(this._key, JSON.stringify(u)); },
+
+  register(username, password) {
+    const users = this._getUsers();
+    if (!username || username.length < 2) return { ok: false, msg: 'Username must be at least 2 characters.' };
+    if (!password || password.length < 4) return { ok: false, msg: 'Password must be at least 4 characters.' };
+    if (users[username]) return { ok: false, msg: 'That username is already taken.' };
+    users[username] = { password, created: Date.now(), progress: { completed: [], xp: 0, quizScores: [] } };
+    this._saveUsers(users);
+    return { ok: true, msg: 'Account created!' };
+  },
+
+  login(username, password) {
+    const users = this._getUsers();
+    const u = users[username];
+    if (!u) return { ok: false, msg: 'Username not found.' };
+    if (u.password !== password) return { ok: false, msg: 'Incorrect password.' };
+    return { ok: true, user: username, progress: u.progress };
+  },
+
+  saveProgress(username, progress) {
+    const users = this._getUsers();
+    if (users[username]) { users[username].progress = progress; this._saveUsers(users); }
+  },
+
+  getProgress(username) {
+    const users = this._getUsers();
+    return users[username]?.progress || { completed: [], xp: 0, quizScores: [] };
+  }
+};
+
+// ═══════════════════════════════════════
+// ── DATA
+// ═══════════════════════════════════════
+const LESSONS = [
+  { id:'l1', title:'What is Arduino?', level:'Beginner', xp:50, content:`<h2>What is Arduino?</h2><p>Arduino is an open-source electronics platform combining easy-to-use hardware and software. It's designed for anyone making interactive projects — artists, designers, students, and hobbyists.</p><div class="tip-box">💡 <strong>Key Idea:</strong> Arduino reads inputs (sensors, buttons) and turns them into outputs (LEDs, motors) using code you write.</div><h3>The Arduino Board</h3><p>The most popular board is the <strong>Arduino Uno</strong>. It contains:</p><ul><li>A microcontroller (ATmega328P) — the "brain"</li><li>Digital I/O pins (14 pins, 6 can output PWM)</li><li>Analog input pins (6 pins, 10-bit ADC)</li><li>A USB port for programming and power</li></ul><h3>Your First Sketch</h3><div class="code-block"><span class="kw">void</span> <span class="fn">setup</span>() {<br>&nbsp;&nbsp;<span class="cm">// Runs once at startup</span><br>&nbsp;&nbsp;<span class="fn">pinMode</span>(<span class="num">13</span>, OUTPUT);<br>}<br><br><span class="kw">void</span> <span class="fn">loop</span>() {<br>&nbsp;&nbsp;<span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);<br>&nbsp;&nbsp;<span class="fn">delay</span>(<span class="num">1000</span>);<br>&nbsp;&nbsp;<span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);<br>&nbsp;&nbsp;<span class="fn">delay</span>(<span class="num">1000</span>);<br>}</div><h3>Why Arduino?</h3><ul><li><strong>Beginner friendly</strong> — no electronics degree required</li><li><strong>Affordable</strong> — boards start around $5</li><li><strong>Huge community</strong> — millions of tutorials and libraries</li><li><strong>Open source</strong> — hardware designs are free</li></ul>` },
+  { id:'l2', title:'Digital vs Analog Pins', level:'Beginner', xp:60, content:`<h2>Digital vs Analog Pins</h2><p>Understanding the difference between digital and analog signals is essential for Arduino.</p><h3>Digital Pins</h3><p>Digital pins have only two states: <strong>HIGH</strong> (5V) or <strong>LOW</strong> (0V).</p><div class="code-block"><span class="fn">pinMode</span>(<span class="num">7</span>, OUTPUT);<br><span class="fn">digitalWrite</span>(<span class="num">7</span>, HIGH);<br><span class="fn">digitalWrite</span>(<span class="num">7</span>, LOW);<br><br><span class="kw">int</span> val = <span class="fn">digitalRead</span>(<span class="num">2</span>); <span class="cm">// HIGH or LOW</span></div><div class="tip-box">⚡ Pins marked with ~ (tilde) can use PWM — a trick to simulate analog output using fast switching.</div><h3>Analog Pins (A0–A5)</h3><p>Analog pins read a <strong>range</strong> of values from 0 to 1023 (10-bit resolution).</p><div class="code-block"><span class="kw">int</span> val = <span class="fn">analogRead</span>(A0); <span class="cm">// 0–1023</span><br><span class="kw">float</span> voltage = val * (<span class="num">5.0</span> / <span class="num">1023.0</span>);</div><h3>PWM Output</h3><div class="code-block"><span class="fn">analogWrite</span>(<span class="num">9</span>, <span class="num">128</span>); <span class="cm">// 50% brightness (0–255)</span><br><span class="fn">analogWrite</span>(<span class="num">9</span>, <span class="num">255</span>); <span class="cm">// Full brightness</span></div>` },
+  { id:'l3', title:'Serial Communication', level:'Beginner', xp:60, content:`<h2>Serial Communication</h2><p>The Serial port lets your Arduino talk to your computer — great for debugging and data logging.</p><div class="code-block"><span class="kw">void</span> <span class="fn">setup</span>() {<br>&nbsp;&nbsp;<span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);<br>}<br><br><span class="kw">void</span> <span class="fn">loop</span>() {<br>&nbsp;&nbsp;<span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Hello!"</span>);<br>&nbsp;&nbsp;<span class="fn">delay</span>(<span class="num">1000</span>);<br>}</div><div class="tip-box">📡 Open the Serial Monitor in the IDE (Ctrl+Shift+M) to see output. Make sure baud rates match!</div><h3>Reading from Serial</h3><div class="code-block"><span class="kw">if</span> (<span class="fn">Serial</span>.<span class="fn">available</span>() > <span class="num">0</span>) {<br>&nbsp;&nbsp;<span class="kw">char</span> c = <span class="fn">Serial</span>.<span class="fn">read</span>();<br>&nbsp;&nbsp;<span class="kw">if</span> (c == <span class="str">'1'</span>) <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);<br>&nbsp;&nbsp;<span class="kw">if</span> (c == <span class="str">'0'</span>) <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);<br>}</div>` },
+  { id:'l4', title:'Variables & Data Types', level:'Beginner', xp:70, content:`<h2>Variables & Data Types</h2><p>Arduino uses C++ data types. Choosing the right type saves memory on your microcontroller.</p><div class="code-block"><span class="kw">int</span> count = <span class="num">0</span>;        <span class="cm">// -32768 to 32767</span><br><span class="kw">long</span> bigNum = <span class="num">100000</span>;<br><span class="kw">byte</span> small = <span class="num">255</span>;     <span class="cm">// 0–255, 1 byte</span><br><span class="kw">float</span> temp = <span class="num">23.5</span>;<br><span class="kw">bool</span> isOn = <span class="kw">false</span>;<br><span class="kw">char</span> letter = <span class="str">'A'</span>;<br>String name = <span class="str">"Arduino"</span>;</div><h3>Constants</h3><div class="code-block"><span class="kw">const int</span> LED_PIN = <span class="num">13</span>;<br><span class="kw">#define</span> MAX_SPEED <span class="num">255</span></div><h3>Arrays</h3><div class="code-block"><span class="kw">int</span> pins[] = {<span class="num">3</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">9</span>, <span class="num">10</span>, <span class="num">11</span>};<br><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < <span class="num">6</span>; i++) {<br>&nbsp;&nbsp;<span class="fn">analogWrite</span>(pins[i], <span class="num">128</span>);<br>}</div>` },
+  { id:'l5', title:'Control Flow', level:'Intermediate', xp:70, content:`<h2>Control Flow</h2><p>Control flow lets your Arduino make decisions and repeat actions.</p><h3>if / else if / else</h3><div class="code-block"><span class="kw">int</span> brightness = <span class="fn">analogRead</span>(A0);<br><br><span class="kw">if</span> (brightness < <span class="num">300</span>) {<br>&nbsp;&nbsp;<span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);<br>} <span class="kw">else if</span> (brightness < <span class="num">700</span>) {<br>&nbsp;&nbsp;<span class="fn">analogWrite</span>(<span class="num">9</span>, <span class="num">128</span>);<br>} <span class="kw">else</span> {<br>&nbsp;&nbsp;<span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);<br>}</div><h3>for loop</h3><div class="code-block"><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i <= <span class="num">255</span>; i++) {<br>&nbsp;&nbsp;<span class="fn">analogWrite</span>(<span class="num">9</span>, i);<br>&nbsp;&nbsp;<span class="fn">delay</span>(<span class="num">10</span>);<br>}</div><h3>switch / case</h3><div class="code-block"><span class="kw">switch</span> (mode) {<br>&nbsp;&nbsp;<span class="kw">case</span> <span class="num">1</span>: <span class="fn">setRed</span>(); <span class="kw">break</span>;<br>&nbsp;&nbsp;<span class="kw">case</span> <span class="num">2</span>: <span class="fn">setGreen</span>(); <span class="kw">break</span>;<br>&nbsp;&nbsp;<span class="kw">default</span>: <span class="fn">setOff</span>();<br>}</div>` },
+  { id:'l6', title:'Functions', level:'Intermediate', xp:80, content:`<h2>Functions</h2><p>Functions organize your code into reusable blocks, making sketches easier to read and maintain.</p><div class="code-block"><span class="kw">void</span> <span class="fn">blink</span>(<span class="kw">int</span> pin, <span class="kw">int</span> times, <span class="kw">int</span> ms) {<br>&nbsp;&nbsp;<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < times; i++) {<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">digitalWrite</span>(pin, HIGH);<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">delay</span>(ms);<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">digitalWrite</span>(pin, LOW);<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">delay</span>(ms);<br>&nbsp;&nbsp;}<br>}<br><br><span class="kw">float</span> <span class="fn">readVoltage</span>(<span class="kw">int</span> pin) {<br>&nbsp;&nbsp;<span class="kw">int</span> raw = <span class="fn">analogRead</span>(pin);<br>&nbsp;&nbsp;<span class="kw">return</span> raw * (<span class="num">5.0</span> / <span class="num">1023.0</span>);<br>}</div><div class="code-block"><span class="kw">void</span> <span class="fn">loop</span>() {<br>&nbsp;&nbsp;<span class="fn">blink</span>(<span class="num">13</span>, <span class="num">3</span>, <span class="num">200</span>);<br>&nbsp;&nbsp;<span class="kw">float</span> v = <span class="fn">readVoltage</span>(A0);<br>&nbsp;&nbsp;<span class="fn">Serial</span>.<span class="fn">println</span>(v);<br>}</div><div class="tip-box">🧹 <strong>Good practice:</strong> If your loop() is getting long, break it into named functions. Code is written for humans first.</div>` },
+  { id:'l7', title:'Libraries', level:'Intermediate', xp:90, content:`<h2>Libraries</h2><p>Libraries are pre-written code that add functionality without starting from scratch.</p><div class="code-block"><span class="kw">#include</span> &lt;<span class="str">Servo.h</span>&gt;<br><br>Servo myServo;<br><br><span class="kw">void</span> <span class="fn">setup</span>() {<br>&nbsp;&nbsp;myServo.<span class="fn">attach</span>(<span class="num">9</span>);<br>}<br><br><span class="kw">void</span> <span class="fn">loop</span>() {<br>&nbsp;&nbsp;myServo.<span class="fn">write</span>(<span class="num">0</span>);<br>&nbsp;&nbsp;<span class="fn">delay</span>(<span class="num">1000</span>);<br>&nbsp;&nbsp;myServo.<span class="fn">write</span>(<span class="num">180</span>);<br>&nbsp;&nbsp;<span class="fn">delay</span>(<span class="num">1000</span>);<br>}</div><h3>Popular Libraries</h3><ul><li><strong>Servo</strong> — Control servo motors</li><li><strong>Wire</strong> — I2C communication (built-in)</li><li><strong>LiquidCrystal</strong> — LCD screens</li><li><strong>DHT</strong> — Temperature & humidity</li><li><strong>Adafruit_NeoPixel</strong> — WS2812 RGB LEDs</li></ul><div class="tip-box">📦 Install via <strong>Sketch → Include Library → Manage Libraries</strong> in the Arduino IDE.</div>` },
+  { id:'l8', title:'Interrupts & Timing', level:'Advanced', xp:100, content:`<h2>Interrupts & Timing</h2><p>Sometimes you need to respond to events immediately, without waiting for the main loop.</p><h3>millis() — Non-blocking Timing</h3><div class="code-block"><span class="kw">unsigned long</span> lastTime = <span class="num">0</span>;<br><span class="kw">const long</span> interval = <span class="num">1000</span>;<br><br><span class="kw">void</span> <span class="fn">loop</span>() {<br>&nbsp;&nbsp;<span class="kw">unsigned long</span> now = <span class="fn">millis</span>();<br>&nbsp;&nbsp;<span class="kw">if</span> (now - lastTime >= interval) {<br>&nbsp;&nbsp;&nbsp;&nbsp;lastTime = now;<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">toggleLED</span>();<br>&nbsp;&nbsp;}<br>&nbsp;&nbsp;<span class="cm">// Other code runs freely here!</span><br>}</div><h3>Hardware Interrupts</h3><div class="code-block"><span class="kw">volatile int</span> count = <span class="num">0</span>;<br><br><span class="kw">void</span> <span class="fn">countPulse</span>() { count++; }<br><br><span class="kw">void</span> <span class="fn">setup</span>() {<br>&nbsp;&nbsp;<span class="fn">attachInterrupt</span>(<span class="fn">digitalPinToInterrupt</span>(<span class="num">2</span>), countPulse, RISING);<br>}</div><div class="tip-box">⚠️ Keep ISR functions short. Don't use delay() inside an ISR. Variables shared with ISR must be <strong>volatile</strong>.</div>` }
+];
+
+const COMPONENTS = [
+  { emoji:'💡', name:'LED', type:'Output', desc:'Light Emitting Diode. Always use a resistor (220Ω–470Ω). Anode (+) to pin, cathode (–) to GND. Max 20mA.', pins:'Digital or PWM pin + GND', code:`pinMode(13, OUTPUT);\ndigitalWrite(13, HIGH); // On\nanalogWrite(9, 128);    // 50% brightness` },
+  { emoji:'🔘', name:'Push Button', type:'Input', desc:'Momentary switch. Use INPUT_PULLUP to avoid floating pin. Reads LOW when pressed, HIGH when released.', pins:'Digital pin + GND', code:`pinMode(2, INPUT_PULLUP);\nif (digitalRead(2) == LOW) {\n  // Button pressed!\n}` },
+  { emoji:'🔁', name:'Potentiometer', type:'Input', desc:'Variable resistor. Wiper output gives 0–5V. Use analogRead() for values 0–1023.', pins:'Outer pins to 5V + GND, middle to A0', code:`int val = analogRead(A0); // 0–1023\nint angle = map(val, 0, 1023, 0, 180);` },
+  { emoji:'🌡️', name:'DHT11 Sensor', type:'Sensor', desc:'Temperature and humidity sensor. Needs the DHT library. Reads every 2 seconds minimum.', pins:'VCC, Data (digital pin), GND', code:`#include <DHT.h>\nDHT dht(4, DHT11);\nfloat temp = dht.readTemperature();\nfloat hum = dht.readHumidity();` },
+  { emoji:'📏', name:'HC-SR04 Ultrasonic', type:'Sensor', desc:'Distance sensor using sound waves. Measures 2cm–400cm with ~3mm accuracy.', pins:'VCC, TRIG (output), ECHO (input), GND', code:`digitalWrite(trigPin, HIGH);\ndelayMicroseconds(10);\ndigitalWrite(trigPin, LOW);\nlong dur = pulseIn(echoPin, HIGH);\nint cm = dur / 58;` },
+  { emoji:'⚙️', name:'Servo Motor', type:'Output', desc:'Rotates to a specific angle (0°–180°). Needs Servo library. Uses PWM signal internally.', pins:'Red=5V, Brown=GND, Orange=Signal', code:`#include <Servo.h>\nServo s;\ns.attach(9);\ns.write(90); // 90 degrees` },
+  { emoji:'📟', name:'LCD 16x2', type:'Output', desc:'Character display with 16 columns and 2 rows. Use I2C module to save pins (only 2 wires needed).', pins:'I2C: SDA→A4, SCL→A5, VCC, GND', code:`#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2);\nlcd.init(); lcd.backlight();\nlcd.print("Hello!");` },
+  { emoji:'🌈', name:'RGB LED', type:'Output', desc:'Three LEDs in one package. Mix red, green, blue (0–255) to create any color.', pins:'3 PWM pins + GND', code:`analogWrite(rPin, 255);\nanalogWrite(gPin, 0);\nanalogWrite(bPin, 128);` },
+  { emoji:'🔊', name:'Buzzer', type:'Output', desc:'Piezo buzzer makes tones. Use tone() for frequency control.', pins:'Digital or PWM pin + GND', code:`tone(8, 440);  // 440Hz = A4 note\ndelay(500);\nnoTone(8);` },
+  { emoji:'☀️', name:'LDR (Light Sensor)', type:'Sensor', desc:'Photoresistor changes resistance with light. Use a voltage divider with 10kΩ resistor.', pins:'Voltage divider to A0', code:`int light = analogRead(A0);\nif (light < 400) {\n  digitalWrite(ledPin, HIGH);\n}` },
+  { emoji:'🔴', name:'IR Sensor', type:'Sensor', desc:'Detects infrared light. Used for obstacle detection and remote controls.', pins:'VCC, GND, OUT (digital pin)', code:`#include <IRremote.h>\nIRrecv recv(11);\nrecv.enableIRIn();\nif (recv.decode()) {\n  Serial.println(recv.decodedIRData.command);\n}` },
+  { emoji:'🔵', name:'Bluetooth HC-05', type:'Communication', desc:'Add wireless Bluetooth communication. Connects as a serial device to your phone.', pins:'VCC, GND, TX→RX, RX→TX (via divider)', code:`#include <SoftwareSerial.h>\nSoftwareSerial bt(10, 11);\nbt.begin(9600);\nif (bt.available()) {\n  char c = bt.read();\n}` }
+];
+
+const PROJECTS = [
+  { id:'p1', title:'Blinking LED', difficulty:'Beginner', time:'15 min', xp:30,
+    parts:['Arduino Uno','LED (any color)','220Ω Resistor','Breadboard','Jumper wires (x2)'],
+    desc:'Your first Arduino project! Make an LED blink on and off every second.',
+    wiring:[
+      { step:'Place your breadboard. Place the LED — the longer leg is the <strong>anode (+)</strong>, shorter is the <strong>cathode (–)</strong>.', note:'Tip: Bridge the LED across the center gap so both legs are in separate columns.' },
+      { step:'Insert a <strong>220Ω resistor</strong> in series with the LED anode.', note:'The resistor limits current to protect the LED. Without it, the LED burns out.' },
+      { step:'Run a red jumper from <strong>Arduino Pin 13</strong> to the free end of the resistor.', note:'' },
+      { step:'Run a black jumper from the LED cathode to the breadboard <strong>GND rail</strong>.', note:'' },
+      { step:'Connect a black wire from the GND rail to an <strong>Arduino GND pin</strong>.', note:'' },
+      { step:'Connect USB, upload the code and watch it blink!', note:'' },
+    ],
+    diagram:'Pin 13 → [220Ω] → LED(+) | LED(–) → GND rail → Arduino GND',
+    code:`const int LED = 13;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(1000);\n  digitalWrite(LED, LOW);\n  delay(1000);\n}` },
+  { id:'p2', title:'Button-Controlled LED', difficulty:'Beginner', time:'25 min', xp:50,
+    parts:['Arduino Uno','LED (any color)','220Ω Resistor','Push Button','Breadboard','Jumper wires (x4)'],
+    desc:'Press a button to toggle an LED on and off. Learn about digital inputs and pull-up resistors.',
+    wiring:[
+      { step:'Place the <strong>push button</strong> across the center gap of the breadboard.', note:'If it doesn\'t work, rotate the button 90°.' },
+      { step:'Connect a wire from <strong>Arduino Pin 2</strong> to one leg of the button.', note:'' },
+      { step:'Connect the opposite leg to the breadboard <strong>GND rail</strong>.', note:'We use INPUT_PULLUP so no external resistor is needed.' },
+      { step:'Wire the LED with a 220Ω resistor, anode to Pin 13, cathode to GND.', note:'' },
+      { step:'Connect GND rail to Arduino GND. Upload and test!', note:'' },
+    ],
+    diagram:'Pin 2 → Button → GND | Pin 13 → [220Ω] → LED(+) | LED(–) → GND',
+    code:`const int LED = 13;\nconst int BTN = 2;\nbool state = false;\nbool lastBtn = HIGH;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  bool btn = digitalRead(BTN);\n  if (btn == LOW && lastBtn == HIGH) {\n    state = !state;\n    digitalWrite(LED, state);\n  }\n  lastBtn = btn;\n  delay(50);\n}` },
+  { id:'p3', title:'LED Dimmer', difficulty:'Beginner', time:'20 min', xp:50,
+    parts:['Arduino Uno','LED (any color)','220Ω Resistor','Potentiometer (10kΩ)','Breadboard','Jumper wires (x5)'],
+    desc:'Use a potentiometer to smoothly control LED brightness via PWM.',
+    wiring:[
+      { step:'Place the <strong>potentiometer</strong> on the breadboard. It has 3 pins: left, middle (wiper), right.', note:'The middle pin gives 0V–5V as you turn the knob.' },
+      { step:'Connect the left pin to <strong>GND rail</strong>, right pin to <strong>5V rail</strong>.', note:'' },
+      { step:'Connect the <strong>middle (wiper) pin</strong> to <strong>A0</strong>.', note:'' },
+      { step:'Wire the LED: anode through 220Ω to <strong>Pin 9</strong> (~), cathode to GND.', note:'Pin 9 supports PWM — only pins marked ~ can use analogWrite().' },
+      { step:'Connect rails to Arduino 5V and GND. Upload and twist the knob!', note:'' },
+    ],
+    diagram:'A0 ← POT wiper | POT left → GND | POT right → 5V | Pin 9(~) → [220Ω] → LED(+) | LED(–) → GND',
+    code:`const int LED = 9;\nconst int POT = A0;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int pot = analogRead(POT);\n  int brightness = map(pot, 0, 1023, 0, 255);\n  analogWrite(LED, brightness);\n  Serial.println(brightness);\n  delay(10);\n}` },
+  { id:'p4', title:'Distance Alarm', difficulty:'Intermediate', time:'45 min', xp:80,
+    parts:['Arduino Uno','HC-SR04 Ultrasonic Sensor','Piezo Buzzer','LED (red)','220Ω Resistor','Breadboard','Jumper wires (x8)'],
+    desc:'Detect objects with an ultrasonic sensor and trigger an alarm when something gets too close.',
+    wiring:[
+      { step:'Place the <strong>HC-SR04</strong> sensor. It has 4 pins: VCC, TRIG, ECHO, GND.', note:'The two round cylinders are the ultrasonic transmitter and receiver.' },
+      { step:'Connect VCC to 5V rail, GND to GND rail.', note:'' },
+      { step:'Connect <strong>TRIG</strong> to <strong>Pin 9</strong>, <strong>ECHO</strong> to <strong>Pin 10</strong>.', note:'' },
+      { step:'Connect the buzzer (+) to <strong>Pin 8</strong>, buzzer (–) to GND rail.', note:'Buzzers are polarized — the + leg is usually marked.' },
+      { step:'Wire the red LED through 220Ω to Pin 13, cathode to GND.', note:'' },
+      { step:'Connect rails to Arduino. Upload and wave your hand near the sensor!', note:'' },
+    ],
+    diagram:'Pin 9 → TRIG | ECHO → Pin 10 | Pin 8 → Buzzer(+) | Pin 13 → [220Ω] → LED → GND',
+    code:`const int TRIG = 9, ECHO = 10;\nconst int BUZZER = 8, LED = 13;\n\nvoid setup() {\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n  pinMode(BUZZER, OUTPUT);\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n}\n\nlong getDistance() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long duration = pulseIn(ECHO, HIGH);\n  return duration / 58;\n}\n\nvoid loop() {\n  long cm = getDistance();\n  Serial.print("Distance: ");\n  Serial.print(cm);\n  Serial.println(" cm");\n  if (cm < 20) {\n    tone(BUZZER, 1000);\n    digitalWrite(LED, HIGH);\n  } else {\n    noTone(BUZZER);\n    digitalWrite(LED, LOW);\n  }\n  delay(100);\n}` },
+  { id:'p5', title:'Servo Door Lock', difficulty:'Intermediate', time:'1 hour', xp:100,
+    parts:['Arduino Uno','SG90 Servo Motor','Push Button','Red LED','Green LED','220Ω Resistor (x2)','Breadboard'],
+    desc:'Simulate a door lock — button toggles servo between locked (0°) and unlocked (90°) with LED feedback.',
+    wiring:[
+      { step:'Servo wires: <strong>Brown = GND</strong>, <strong>Red = 5V</strong>, <strong>Orange = Signal</strong>.', note:'Some servos use Black/Red/Yellow — check yours.' },
+      { step:'Connect Brown to GND rail, Red to 5V rail, Orange to <strong>Pin 9</strong>.', note:'' },
+      { step:'Place push button across center gap. Connect one leg to <strong>Pin 2</strong>, opposite leg to GND rail.', note:'' },
+      { step:'Wire red LED through 220Ω to <strong>Pin 12</strong>, cathode to GND.', note:'Red LED = LOCKED.' },
+      { step:'Wire green LED through 220Ω to <strong>Pin 11</strong>, cathode to GND.', note:'Green LED = UNLOCKED.' },
+      { step:'Connect rails. Upload and press the button to lock/unlock!', note:'' },
+    ],
+    diagram:'Pin 9 → Servo | Pin 2 → Button → GND | Pin 12 → Red LED → GND | Pin 11 → Green LED → GND',
+    code:`#include <Servo.h>\nServo doorServo;\nconst int BTN = 2;\nconst int RED_LED = 12, GREEN_LED = 11;\nbool locked = true;\n\nvoid setup() {\n  doorServo.attach(9);\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(RED_LED, OUTPUT);\n  pinMode(GREEN_LED, OUTPUT);\n  setLocked(true);\n}\n\nvoid setLocked(bool lock) {\n  locked = lock;\n  doorServo.write(lock ? 0 : 90);\n  digitalWrite(RED_LED,   lock ? HIGH : LOW);\n  digitalWrite(GREEN_LED, lock ? LOW : HIGH);\n}\n\nvoid loop() {\n  if (digitalRead(BTN) == LOW) {\n    setLocked(!locked);\n    delay(500);\n  }\n}` },
+  { id:'p6', title:'Weather Station', difficulty:'Advanced', time:'2 hours', xp:150,
+    parts:['Arduino Uno','DHT11 Temp & Humidity Sensor','LCD 16x2 with I2C Module','Breadboard','Jumper wires (x6)'],
+    desc:'Build a live weather display — reads temperature and humidity, shows it on an LCD screen.',
+    wiring:[
+      { step:'This project uses <strong>I2C</strong> for the LCD — only 2 data wires needed.', note:'I2C uses SDA (data) and SCL (clock). On Uno: SDA = A4, SCL = A5.' },
+      { step:'Connect LCD I2C module: GND to GND rail, VCC to 5V rail.', note:'' },
+      { step:'Connect LCD <strong>SDA</strong> to <strong>A4</strong>, LCD <strong>SCL</strong> to <strong>A5</strong>.', note:'' },
+      { step:'Place DHT11. Connect VCC to 5V, GND to GND.', note:'The vented side of the DHT11 faces forward.' },
+      { step:'Connect <strong>DHT11 DATA</strong> to <strong>Pin 4</strong>.', note:'' },
+      { step:'Install DHT and LiquidCrystal_I2C libraries, connect rails, upload!', note:'Sketch → Include Library → Manage Libraries.' },
+    ],
+    diagram:'LCD SDA → A4 | LCD SCL → A5 | DHT11 DATA → Pin 4 | Both VCC → 5V | Both GND → GND',
+    code:`#include <DHT.h>\n#include <LiquidCrystal_I2C.h>\n\nDHT dht(4, DHT11);\nLiquidCrystal_I2C lcd(0x27, 16, 2);\n\nvoid setup() {\n  dht.begin();\n  lcd.init();\n  lcd.backlight();\n  lcd.print("Weather Station");\n  delay(2000);\n}\n\nvoid loop() {\n  float temp = dht.readTemperature();\n  float hum  = dht.readHumidity();\n  if (!isnan(temp) && !isnan(hum)) {\n    lcd.clear();\n    lcd.setCursor(0, 0);\n    lcd.print("Temp: ");\n    lcd.print(temp, 1);\n    lcd.print((char)223);\n    lcd.print("C");\n    lcd.setCursor(0, 1);\n    lcd.print("Humidity: ");\n    lcd.print(hum, 1);\n    lcd.print("%");\n  }\n  delay(2000);\n}` },
+];
+
+const QUIZ = [
+  { q:'What is the purpose of the setup() function?', opts:['It runs repeatedly in a loop','It runs once at startup to initialize settings','It handles serial communication','It defines pin voltages'], ans:1, exp:'setup() runs exactly once when the Arduino powers on or resets — used for initialization.' },
+  { q:'What does analogRead() return?', opts:['A value from 0 to 255','A value from 0 to 1023','True or False','A voltage in volts'], ans:1, exp:'analogRead() returns a 10-bit integer: 0 (0V) to 1023 (5V).' },
+  { q:'Which function sets a digital pin HIGH or LOW?', opts:['analogWrite()','pinMode()','digitalWrite()','Serial.write()'], ans:2, exp:'digitalWrite(pin, HIGH/LOW) sets a digital pin to 5V or 0V.' },
+  { q:'What is PWM used for?', opts:['Wireless communication','Simulating analog output using rapid switching','Reading analog sensors','Setting baud rate'], ans:1, exp:'PWM rapidly switches between HIGH and LOW to simulate a variable voltage output.' },
+  { q:'What resistor value is typically used with an LED?', opts:['1Ω','100kΩ','220Ω','10MΩ'], ans:2, exp:'A 220Ω–470Ω resistor limits current to keep the LED safe (max ~20mA).' },
+  { q:'What does INPUT_PULLUP do?', opts:['Enables an internal resistor so unconnected pins read HIGH','Makes the pin an output','Adds external 10kΩ','Enables analog reading on digital pins'], ans:0, exp:'INPUT_PULLUP enables an internal resistor so the pin reads HIGH by default and LOW when grounded.' },
+  { q:'What is the range of analogWrite()?', opts:['0 to 100','0 to 1023','0 to 255','0 to 5'], ans:2, exp:'analogWrite() accepts 0 (0% duty cycle) to 255 (100% duty cycle).' },
+  { q:'Which function allows non-blocking timing?', opts:['delay()','millis()','wait()','timer()'], ans:1, exp:'millis() returns elapsed milliseconds since startup — use it instead of delay() for non-blocking timing.' },
+  { q:'What keyword is required for variables shared with an ISR?', opts:['static','volatile','const','global'], ans:1, exp:'volatile prevents the compiler from caching the variable, required for ISR-shared vars.' },
+  { q:'What is the baud rate in Serial.begin(9600)?', opts:['9600 bytes/sec','9600 bits/sec','9.6 kHz frequency','Packet size in bytes'], ans:1, exp:'Baud rate = bits per second. 9600 is the standard Arduino serial rate.' }
+];
+
+const GLOSSARY = [
+  { term:'ADC', def:'Analog-to-Digital Converter. Converts a continuous voltage (0–5V) to a discrete value (0–1023 on Arduino Uno).' },
+  { term:'Baud Rate', def:'Speed of serial communication in bits per second. Common values: 9600, 115200. Both ends must match.' },
+  { term:'Breadboard', def:'A solderless prototyping board with interconnected rows and columns for temporary circuits.' },
+  { term:'Debouncing', def:'Filtering out rapid electrical noise from mechanical switches to register a single press reliably.' },
+  { term:'GND', def:'Ground — the 0V reference in a circuit. Every component needs a path to GND to complete the circuit.' },
+  { term:'I2C', def:'Inter-Integrated Circuit. A protocol using only 2 wires (SDA + SCL) to connect multiple devices.' },
+  { term:'ISR', def:'Interrupt Service Routine. A function that runs immediately when a hardware interrupt fires.' },
+  { term:'LED', def:'Light Emitting Diode. A semiconductor that emits light when current flows through it. Has polarity.' },
+  { term:'Microcontroller', def:'A small computer on a chip. Contains CPU, memory, and I/O peripherals. Arduino uses ATmega328P.' },
+  { term:'millis()', def:'Returns milliseconds elapsed since the Arduino started. Overflows after ~49 days.' },
+  { term:"Ohm's Law", def:'V = I × R. Voltage equals current times resistance. Essential for calculating resistor values.' },
+  { term:'PWM', def:'Pulse Width Modulation. Rapidly switching a digital pin to simulate analog output via duty cycle control.' },
+  { term:'Pull-up Resistor', def:'A resistor connecting a pin to VCC so it reads HIGH by default, preventing floating states.' },
+  { term:'Serial Monitor', def:'A tool in the Arduino IDE for sending/receiving text over USB serial — great for debugging.' },
+  { term:'Servo', def:'A motor with built-in position control. Moves to specific angles (0°–180°) via a PWM signal.' },
+  { term:'Sketch', def:'The name for an Arduino program. Always contains setup() and loop() functions.' },
+  { term:'SPI', def:'Serial Peripheral Interface. A fast 4-wire protocol (MOSI, MISO, SCK, SS).' },
+  { term:'VCC / 5V', def:'The positive power supply. Arduino Uno operates at 5V logic.' },
+  { term:'Volatile', def:'A C keyword preventing compiler variable caching, required for ISR-shared variables.' },
+];
+
+const CODE_EXAMPLES = [
+  { title:'Blink LED', code:`void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(1000);\n  digitalWrite(13, LOW);\n  delay(1000);\n}` },
+  { title:'Read Button', code:`void setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(2) == LOW) {\n    digitalWrite(13, HIGH);\n  } else {\n    digitalWrite(13, LOW);\n  }\n}` },
+  { title:'Fade LED with PWM', code:`void setup() {\n  pinMode(9, OUTPUT);\n}\n\nvoid loop() {\n  for (int i = 0; i <= 255; i++) {\n    analogWrite(9, i);\n    delay(8);\n  }\n  for (int i = 255; i >= 0; i--) {\n    analogWrite(9, i);\n    delay(8);\n  }\n}` },
+  { title:'Read Potentiometer', code:`void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int val = analogRead(A0);\n  float voltage = val * (5.0 / 1023.0);\n  Serial.print("Raw: ");\n  Serial.print(val);\n  Serial.print("  Voltage: ");\n  Serial.println(voltage);\n  delay(500);\n}` },
+  { title:'Non-blocking Blink', code:`const int LED = 13;\nconst long INTERVAL = 500;\nunsigned long lastMillis = 0;\nbool ledState = false;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - lastMillis >= INTERVAL) {\n    lastMillis = now;\n    ledState = !ledState;\n    digitalWrite(LED, ledState);\n  }\n}` },
+  { title:'Serial Echo', code:`void setup() {\n  Serial.begin(9600);\n  Serial.println("Type something!");\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    String input = Serial.readStringUntil('\\n');\n    Serial.print("You said: ");\n    Serial.println(input);\n  }\n}` },
+];
+
+// ═══════════════════════════════════════
+// ── STATE
+// ═══════════════════════════════════════
+let currentUser = null;
+let progress = { completed: [], xp: 0, quizScores: [] };
+let currentSection = 'dashboard';
+let quizState = { q: 0, score: 0, answered: false, finished: false };
+
+function save() {
+  if (currentUser) Server.saveProgress(currentUser, progress);
+}
+
+function toast(msg, duration = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ═══════════════════════════════════════
+// ── AUTH
+// ═══════════════════════════════════════
+let authMode = 'login';
+
+function switchTab(mode) {
+  authMode = mode;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && mode === 'login') || (i === 1 && mode === 'signup'));
+  });
+  document.getElementById('email-field').style.display = mode === 'signup' ? 'block' : 'none';
+  const h = document.getElementById('auth-heading');
+  const s = document.getElementById('auth-sub');
+  if (mode === 'signup') { h.textContent = 'Create account'; s.textContent = 'Join thousands of makers learning Arduino'; }
+  else { h.textContent = 'Welcome back'; s.textContent = 'Sign in to resume your learning journey'; }
+  document.getElementById('auth-feedback').textContent = '';
+}
+
+function setFeedback(msg, type) {
+  const el = document.getElementById('auth-feedback');
+  el.textContent = msg; el.className = 'auth-feedback ' + type;
+}
+
+function handleAuth() {
+  const user = document.getElementById('auth-user').value.trim();
+  const pass = document.getElementById('auth-pass').value;
+  if (!user || !pass) { setFeedback('Please fill in all fields.', 'err'); return; }
+
+  if (authMode === 'signup') {
+    const result = Server.register(user, pass);
+    if (!result.ok) { setFeedback(result.msg, 'err'); return; }
+    setFeedback('Account created! Signing you in...', 'ok');
+    setTimeout(() => enterApp(user), 700);
+  } else {
+    const result = Server.login(user, pass);
+    if (!result.ok) { setFeedback(result.msg, 'err'); return; }
+    enterApp(user);
+  }
+}
+
+function demoLogin() {
+  Server.register('guest', 'demo1234'); // idempotent
+  const result = Server.login('guest', 'demo1234');
+  enterApp('guest');
+}
+
+function enterApp(username) {
+  currentUser = username;
+  progress = Server.getProgress(username);
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('app').style.flexDirection = 'column';
+  document.getElementById('user-avatar').textContent = username[0].toUpperCase();
+  document.getElementById('user-name-display').textContent = username;
+  updateXPChip();
+  goTo('dashboard');
+}
+
+function logout() {
+  save();
+  currentUser = null;
+  progress = { completed: [], xp: 0, quizScores: [] };
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('auth-user').value = '';
+  document.getElementById('auth-pass').value = '';
+  document.getElementById('auth-feedback').textContent = '';
+}
+
+function updateXPChip() {
+  document.getElementById('xp-chip').textContent = (progress.xp || 0) + ' XP';
+}
+
+// ═══════════════════════════════════════
+// ── NAVIGATION
+// ═══════════════════════════════════════
+const sections = ['dashboard','lessons','components','projects','code','quiz','glossary'];
+
+function goTo(name) {
+  currentSection = name;
+  document.querySelectorAll('.nav-pill').forEach((p, i) => p.classList.toggle('active', sections[i] === name));
+  const sb = document.getElementById('sidebar');
+  const ca = document.getElementById('content');
+  if (name === 'dashboard') { renderDash(ca, sb); }
+  else if (name === 'lessons') { renderLessons(ca, sb); }
+  else if (name === 'components') { renderComponents(ca, sb); }
+  else if (name === 'projects') { renderProjects(ca, sb); }
+  else if (name === 'code') { renderCode(ca, sb); }
+  else if (name === 'quiz') { renderQuizStart(ca, sb); }
+  else if (name === 'glossary') { renderGlossary(ca, sb); }
+}
+
+// ═══════════════════════════════════════
+// ── DASHBOARD
+// ═══════════════════════════════════════
+function renderDash(ca, sb) {
+  sb.innerHTML = '';
+  const done = (progress.completed || []).length;
+  const pct = Math.round((done / LESSONS.length) * 100);
+  const best = progress.quizScores?.length ? Math.max(...progress.quizScores) : 0;
+  ca.innerHTML = `
+    <div class="pg-header">
+      <h1>Hey, ${currentUser} 👋</h1>
+      <p>Keep building — you're on your way to mastering Arduino.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card green"><div class="stat-num">${done}/${LESSONS.length}</div><div class="stat-label">Lessons done</div></div>
+      <div class="stat-card purple"><div class="stat-num">${progress.xp||0}</div><div class="stat-label">XP earned</div></div>
+      <div class="stat-card orange"><div class="stat-num">${best}/${QUIZ.length}</div><div class="stat-label">Best quiz score</div></div>
+      <div class="stat-card blue"><div class="stat-num">${pct}%</div><div class="stat-label">Course complete</div></div>
+    </div>
+    <div class="card" style="margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:13px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1px">Progress</span>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--accent)">${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px">${LESSONS.length - done} lessons remaining</div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:16px">Quick Actions</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="goTo('lessons')">Continue Learning →</button>
+        <button class="btn-secondary" onclick="goTo('quiz')">Take Quiz</button>
+        <button class="btn-secondary" onclick="goTo('projects')">View Projects</button>
+        <button class="btn-secondary" onclick="goTo('code')">Open Playground</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:16px">Recent Lessons</div>
+      ${LESSONS.slice(0,5).map(l => {
+        const isDone = (progress.completed||[]).includes(l.id);
+        const idx = LESSONS.indexOf(l);
+        return `<div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)">
+          <div style="width:7px;height:7px;border-radius:50%;background:${isDone?'var(--accent)':'var(--border2)'}${isDone?';box-shadow:0 0 6px var(--accent)':''}"></div>
+          <div style="flex:1;font-size:14px;font-weight:500">${l.title}</div>
+          <span class="badge ${l.level==='Beginner'?'badge-green':l.level==='Intermediate'?'badge-purple':'badge-orange'}">${l.level}</span>
+          <button class="btn-secondary" style="padding:6px 14px;font-size:12px" onclick="openLesson(${idx})">Study</button>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════
+// ── LESSONS
+// ═══════════════════════════════════════
+function renderLessons(ca, sb) {
+  sb.innerHTML = `<div class="sb-label">All Lessons</div>` + LESSONS.map((l, i) => {
+    const done = (progress.completed||[]).includes(l.id);
+    return `<button class="sb-item ${done?'done':''}" onclick="openLesson(${i})">
+      <div class="sb-dot"></div><span style="flex:1;text-align:left;font-size:12px">${l.title}</span>
+      <span class="sb-xp">${l.xp}xp</span>
+    </button>`;
+  }).join('');
+  ca.innerHTML = `
+    <div class="pg-header"><h1>📚 Lessons</h1><p>Build your Arduino knowledge step by step.</p></div>
+    ${LESSONS.map((l, i) => {
+      const done = (progress.completed||[]).includes(l.id);
+      return `<div class="card" style="cursor:pointer" onclick="openLesson(${i})">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span class="badge ${l.level==='Beginner'?'badge-green':l.level==='Intermediate'?'badge-purple':'badge-orange'}">${l.level}</span>
+              ${done?'<span class="badge badge-green">✓ Complete</span>':''}
+              <span class="badge badge-gray" style="margin-left:auto">${l.xp} XP</span>
+            </div>
+            <div class="card-title">${l.title}</div>
+          </div>
+          <div style="color:var(--muted);font-size:18px">→</div>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function openLesson(idx) {
+  const l = LESSONS[idx];
+  const done = (progress.completed||[]).includes(l.id);
+  const pct = Math.round(((idx+1)/LESSONS.length)*100);
+  const ca = document.getElementById('content');
+  const sb = document.getElementById('sidebar');
+
+  sb.innerHTML = `<div class="sb-label">All Lessons</div>` + LESSONS.map((lesson, i) => {
+    const isDone = (progress.completed||[]).includes(lesson.id);
+    return `<button class="sb-item ${isDone?'done':''} ${i===idx?'active':''}" onclick="openLesson(${i})">
+      <div class="sb-dot"></div><span style="flex:1;text-align:left;font-size:12px">${lesson.title}</span>
+    </button>`;
+  }).join('');
+
+  ca.innerHTML = `
+    <button class="btn-secondary" style="margin-bottom:24px;font-size:12px" onclick="goTo('lessons')">← Back to Lessons</button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <span class="badge ${l.level==='Beginner'?'badge-green':l.level==='Intermediate'?'badge-purple':'badge-orange'}">${l.level}</span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">${l.xp} XP</span>
+    </div>
+    <h1 style="font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-1px;margin-bottom:20px">${l.title}</h1>
+    <div class="progress-bar" style="margin-bottom:32px"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="lesson-content">${l.content}</div>
+    <div class="lesson-nav">
+      ${idx > 0 ? `<button class="btn-secondary" onclick="openLesson(${idx-1})">← Previous</button>` : ''}
+      ${!done
+        ? `<button class="btn-primary" onclick="completeLesson('${l.id}',${l.xp},${idx})">Mark Complete ✓</button>`
+        : `<span style="color:var(--accent);font-size:14px;font-weight:600;padding:10px 0;display:flex;align-items:center;gap:6px"><span style="width:18px;height:18px;background:var(--accent);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#0d0f14;font-size:11px">✓</span> Completed</span>`
+      }
+      ${idx < LESSONS.length-1 ? `<button class="btn-secondary" style="margin-left:auto" onclick="openLesson(${idx+1})">Next →</button>` : ''}
+    </div>
+  `;
+}
+
+function completeLesson(id, xp, idx) {
+  if (!(progress.completed||[]).includes(id)) {
+    progress.completed = [...(progress.completed||[]), id];
+    progress.xp = (progress.xp||0) + xp;
+    save();
+    updateXPChip();
+    toast(`+${xp} XP earned! 🎉`);
+  }
+  openLesson(idx);
+}
+
+// ═══════════════════════════════════════
+// ── COMPONENTS
+// ═══════════════════════════════════════
+function renderComponents(ca, sb) {
+  sb.innerHTML = `<div class="sb-label">Filter by Type</div>` +
+    ['All','Input','Output','Sensor','Communication'].map(t =>
+      `<button class="sb-item" onclick="filterComps('${t}',this)">${t}</button>`
+    ).join('');
+  buildCompGrid(ca, COMPONENTS);
+}
+
+function buildCompGrid(ca, comps) {
+  ca.innerHTML = `
+    <div class="pg-header"><h1>🔌 Components</h1><p>Click any component to learn about wiring and code.</p></div>
+    <div class="comp-grid">
+      ${comps.map(c => {
+        const idx = COMPONENTS.indexOf(c);
+        return `<div class="comp-card" onclick="openComp(${idx})">
+          <span class="comp-emoji">${c.emoji}</span>
+          <div class="comp-name">${c.name}</div>
+          <span class="badge ${c.type==='Input'?'badge-purple':c.type==='Output'?'badge-green':c.type==='Sensor'?'badge-orange':'badge-gray'} comp-type-badge">${c.type}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function filterComps(type, btn) {
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  buildCompGrid(document.getElementById('content'), type==='All' ? COMPONENTS : COMPONENTS.filter(c=>c.type===type));
+}
+
+function openComp(idx) {
+  const c = COMPONENTS[idx];
+  document.getElementById('modal-content').innerHTML = `
+    <h2 style="font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:12px">${c.emoji} ${c.name}</h2>
+    <span class="badge ${c.type==='Input'?'badge-purple':c.type==='Output'?'badge-green':c.type==='Sensor'?'badge-orange':'badge-gray'}">${c.type}</span>
+    <p style="margin:18px 0;color:var(--muted2);font-size:14px;line-height:1.8">${c.desc}</p>
+    <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Connections</div>
+    <div style="background:var(--surface2);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--muted2);margin-bottom:20px;border:1px solid var(--border)">${c.pins}</div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Example Code</div>
+    <div class="code-block" style="font-size:12px">${c.code.replace(/\n/g,'<br>').replace(/ /g,'&nbsp;')}</div>
+  `;
+  openModal();
+}
+
+// ═══════════════════════════════════════
+// ── PROJECTS
+// ═══════════════════════════════════════
+function renderProjects(ca, sb) {
+  sb.innerHTML = `<div class="sb-label">Difficulty</div>` +
+    ['All','Beginner','Intermediate','Advanced'].map(d =>
+      `<button class="sb-item" onclick="filterProjects('${d}',this)">${d}</button>`
+    ).join('');
+  buildProjectList(ca, PROJECTS);
+}
+
+function buildProjectList(ca, projs) {
+  ca.innerHTML = `
+    <div class="pg-header"><h1>🛠️ Projects</h1><p>Hands-on builds with full wiring guides and code.</p></div>
+    ${projs.map(p => `
+      <div class="card">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="flex:1">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <span class="badge ${p.difficulty==='Beginner'?'badge-green':p.difficulty==='Intermediate'?'badge-purple':'badge-orange'}">${p.difficulty}</span>
+              <span class="badge badge-gray">⏱ ${p.time}</span>
+              <span class="badge badge-green">+${p.xp} XP</span>
+            </div>
+            <div class="card-title" style="margin-bottom:6px">${p.title}</div>
+            <div class="card-body">${p.desc}</div>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">
+              ${p.parts.map(pt => `<span style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:11px;color:var(--muted2)">${pt}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:18px"><button class="btn-primary" onclick="openProject('${p.id}')">View Guide & Code →</button></div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function filterProjects(diff, btn) {
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  buildProjectList(document.getElementById('content'), diff==='All' ? PROJECTS : PROJECTS.filter(p=>p.difficulty===diff));
+}
+
+let _projectTab = 'wiring';
+let _currentProjectId = null;
+
+function openProject(id) {
+  _currentProjectId = id;
+  _projectTab = 'wiring';
+  const p = PROJECTS.find(x => x.id === id);
+  document.getElementById('modal-content').innerHTML = `
+    <h2 style="font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-0.5px">${p.title}</h2>
+    <div style="display:flex;gap:8px;margin:12px 0 16px;flex-wrap:wrap">
+      <span class="badge ${p.difficulty==='Beginner'?'badge-green':p.difficulty==='Intermediate'?'badge-purple':'badge-orange'}">${p.difficulty}</span>
+      <span class="badge badge-gray">⏱ ${p.time}</span>
+      <span class="badge badge-green">+${p.xp} XP</span>
+    </div>
+    <p style="color:var(--muted2);font-size:14px;line-height:1.8;margin-bottom:16px">${p.desc}</p>
+    <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Parts needed</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px">
+      ${p.parts.map(pt=>`<span style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--muted2)">${pt}</span>`).join('')}
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="ptab-wiring" onclick="switchProjectTab('wiring')">🔌 Wiring Steps</button>
+      <button class="modal-tab" id="ptab-code" onclick="switchProjectTab('code')">💻 Arduino Code</button>
+    </div>
+    <div id="project-tab-body">${buildWiring(p)}</div>
+  `;
+  openModal();
+}
+
+function buildWiring(p) {
+  return `
+    <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Circuit Diagram</div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:20px;word-break:break-word;line-height:1.8">${p.diagram}</div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Step-by-Step Wiring</div>
+    ${p.wiring.map((w,i) => `
+      <div class="wiring-step">
+        <div class="wiring-num">${i+1}</div>
+        <div class="wiring-text">
+          ${w.step}
+          ${w.note ? `<div class="wiring-note">💡 ${w.note}</div>` : ''}
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function buildCode(p) {
+  return `
+    <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Arduino Sketch</div>
+    <div class="code-block" style="font-size:12px;white-space:pre">${p.code}</div>
+  `;
+}
+
+function switchProjectTab(tab) {
+  _projectTab = tab;
+  const p = PROJECTS.find(x => x.id === _currentProjectId);
+  document.getElementById('ptab-wiring').classList.toggle('active', tab==='wiring');
+  document.getElementById('ptab-code').classList.toggle('active', tab==='code');
+  document.getElementById('project-tab-body').innerHTML = tab==='wiring' ? buildWiring(p) : buildCode(p);
+}
+
+// ═══════════════════════════════════════
+// ── CODE PLAYGROUND
+// ═══════════════════════════════════════
+function renderCode(ca, sb) {
+  sb.innerHTML = `<div class="sb-label">Examples</div>` + CODE_EXAMPLES.map((ex, i) =>
+    `<button class="sb-item" onclick="loadExample(${i})">${ex.title}</button>`
+  ).join('');
+  ca.innerHTML = `
+    <div class="pg-header"><h1>💻 Playground</h1><p>Experiment with Arduino code. Load examples or write your own.</p></div>
+    <div class="card">
+      <div class="playground-toolbar">
+        <select class="select-styled" onchange="loadExample(this.value)">
+          <option value="">Load an example...</option>
+          ${CODE_EXAMPLES.map((ex,i)=>`<option value="${i}">${ex.title}</option>`).join('')}
+        </select>
+        <button class="btn-primary" onclick="runCode()">▶ Analyze</button>
+        <button class="btn-secondary" onclick="document.getElementById('pg-editor').value='';document.getElementById('pg-out').textContent='Editor cleared.'">Clear</button>
+      </div>
+      <textarea class="playground-editor" id="pg-editor" spellcheck="false" placeholder="// Write your Arduino code here...">${CODE_EXAMPLES[0].code}</textarea>
+      <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:14px;margin-bottom:8px">Simulation Output</div>
+      <div class="playground-output" id="pg-out">Press ▶ Analyze to run a static analysis of your code...</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px">Quick Reference</div>
+      <div class="ref-grid">
+        ${[['pinMode(pin, mode)','Set pin as INPUT/OUTPUT'],['digitalWrite(pin, val)','Write HIGH or LOW'],['digitalRead(pin)','Read HIGH or LOW'],['analogRead(pin)','Read 0–1023 from analog pin'],['analogWrite(pin, val)','Write PWM 0–255'],['delay(ms)','Pause for milliseconds'],['millis()','Milliseconds since startup'],['Serial.println(val)','Print value to serial']].map(([fn,d])=>`
+          <div class="ref-item"><div class="ref-fn">${fn}</div><div class="ref-desc">${d}</div></div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function loadExample(idx) {
+  if (idx === '' || idx === undefined) return;
+  document.getElementById('pg-editor').value = CODE_EXAMPLES[parseInt(idx)].code;
+  document.getElementById('pg-out').textContent = 'Example loaded. Press ▶ Analyze.';
+}
+
+function runCode() {
+  const code = document.getElementById('pg-editor').value;
+  const out = document.getElementById('pg-out');
+  const lines = [];
+  if (!code.trim()) { out.textContent = '❌ Error: Empty sketch.'; return; }
+  if (!code.includes('void setup()')) lines.push('⚠ Warning: No setup() function found');
+  if (!code.includes('void loop()')) lines.push('⚠ Warning: No loop() function found');
+  (code.match(/pinMode\((\d+),\s*\w+\)/g)||[]).forEach(p => lines.push('✓ Pin configured: ' + p));
+  (code.match(/Serial\.println\(([^)]+)\)/g)||[]).forEach(s => lines.push('📟 Serial output: ' + s.replace('Serial.println(','').replace(')','').replace(/"/g,'')));
+  const delays = (code.match(/delay\((\d+)\)/g)||[]);
+  if (delays.length) lines.push(`⏱ delay() calls: ${delays.length} (total ${delays.reduce((s,d)=>s+parseInt(d.match(/\d+/)[0]),0)}ms per loop)`);
+  if (code.includes('analogWrite')) lines.push('〜 PWM output detected');
+  if (code.includes('analogRead')) lines.push('📊 Analog input detected');
+  if (code.includes('millis()')) lines.push('⚡ Non-blocking timing (millis) detected');
+  if (code.includes('volatile')) lines.push('🔔 Interrupt-safe variable (volatile) found');
+  (code.match(/#include\s*[<""]([^>"]+)[>"]/g)||[]).forEach(l => lines.push('📦 Library: ' + l));
+  if (lines.length === 0) lines.push('✓ Sketch looks valid!');
+  lines.unshift('=== ArduinoLearn Static Analyzer ===');
+  out.textContent = lines.join('\n');
+}
+
+// ═══════════════════════════════════════
+// ── QUIZ
+// ═══════════════════════════════════════
+function renderQuizStart(ca, sb) {
+  sb.innerHTML = '';
+  quizState = { q: 0, score: 0, answered: false, finished: false };
+  renderQ(ca);
+}
+
+function renderQ(ca) {
+  if (!ca) ca = document.getElementById('content');
+  if (quizState.finished) {
+    const pct = Math.round((quizState.score / QUIZ.length) * 100);
+    if (!progress.quizScores) progress.quizScores = [];
+    progress.quizScores.push(quizState.score);
+    const xpGained = quizState.score * 10;
+    progress.xp = (progress.xp||0) + xpGained;
+    save(); updateXPChip(); toast(`Quiz complete! +${xpGained} XP 🏆`);
+    ca.innerHTML = `
+      <div class="pg-header"><h1>🏆 Quiz Complete!</h1></div>
+      <div class="card" style="text-align:center;padding:48px 36px">
+        <div class="quiz-score-big">${quizState.score}/${QUIZ.length}</div>
+        <div style="font-size:15px;color:var(--muted2);margin:12px 0 32px;font-family:var(--mono)">${pct}% · +${xpGained} XP earned</div>
+        <div style="display:flex;justify-content:center;gap:40px;margin-bottom:36px">
+          <div><div style="font-family:var(--display);font-size:32px;font-weight:800;color:var(--accent)">${quizState.score}</div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Correct</div></div>
+          <div><div style="font-family:var(--display);font-size:32px;font-weight:800;color:#ff6b6b">${QUIZ.length-quizState.score}</div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Wrong</div></div>
+        </div>
+        <div style="font-size:16px;color:var(--muted2);margin-bottom:32px">${pct>=90?'🌟 Outstanding! You really know your Arduino!':pct>=70?'👍 Solid score — review a few more lessons.':'📚 Keep studying — you\'ll get there!'}</div>
+        <div style="display:flex;gap:12px;justify-content:center">
+          <button class="btn-primary" onclick="renderQuizStart()">Retake Quiz</button>
+          <button class="btn-secondary" onclick="goTo('lessons')">Back to Lessons</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+  const q = QUIZ[quizState.q];
+  const pct = Math.round((quizState.q/QUIZ.length)*100);
+  ca.innerHTML = `
+    <div class="pg-header"><h1>❓ Quiz</h1><p>Question ${quizState.q+1} of ${QUIZ.length} · Score: ${quizState.score}</p></div>
+    <div class="progress-bar" style="margin-bottom:24px"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="card" style="padding:32px">
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((opt,i)=>`<button class="quiz-opt" id="qo${i}" onclick="answerQ(${i})">${opt}</button>`).join('')}
+      </div>
+      <div id="q-feedback"></div>
+      <button id="q-next" class="btn-primary" style="display:none;margin-top:8px" onclick="nextQ()">
+        ${quizState.q===QUIZ.length-1 ? 'See Results 🏆' : 'Next Question →'}
+      </button>
+    </div>
+  `;
+}
+
+function answerQ(chosen) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const q = QUIZ[quizState.q];
+  document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+  document.getElementById(`qo${q.ans}`).classList.add('correct');
+  if (chosen !== q.ans) document.getElementById(`qo${chosen}`).classList.add('wrong');
+  else quizState.score++;
+  const fb = document.getElementById('q-feedback');
+  fb.innerHTML = `<div class="quiz-feedback ${chosen===q.ans?'ok':'err'}">${chosen===q.ans?'✅':'❌'} ${q.exp}</div>`;
+  document.getElementById('q-next').style.display = 'inline-flex';
+}
+
+function nextQ() {
+  quizState.q++;
+  quizState.answered = false;
+  if (quizState.q >= QUIZ.length) quizState.finished = true;
+  renderQ();
+}
+
+// ═══════════════════════════════════════
+// ── GLOSSARY
+// ═══════════════════════════════════════
+function renderGlossary(ca, sb) {
+  sb.innerHTML = '';
+  ca.innerHTML = `
+    <div class="pg-header"><h1>📖 Glossary</h1><p>Key terms and definitions for Arduino and electronics.</p></div>
+    <input type="text" class="gloss-search" placeholder="Search terms..." oninput="filterGloss(this.value)">
+    <div id="gloss-list">${renderGlossList(GLOSSARY)}</div>
+  `;
+}
+
+function renderGlossList(items) {
+  return items.length
+    ? items.map(g => `<div class="gloss-item"><div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div></div>`).join('')
+    : '<div style="color:var(--muted);padding:20px 0;font-size:14px">No terms found.</div>';
+}
+
+function filterGloss(q) {
+  const filtered = GLOSSARY.filter(g => g.term.toLowerCase().includes(q.toLowerCase()) || g.def.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('gloss-list').innerHTML = renderGlossList(filtered);
+}
+
+// ═══════════════════════════════════════
+// ── MODAL
+// ═══════════════════════════════════════
+function openModal() { document.getElementById('modal-overlay').classList.add('open'); }
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+// ═══════════════════════════════════════
+// ── KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && document.getElementById('auth-screen').style.display !== 'none') handleAuth();
+});
+
+// ═══════════════════════════════════════
+// ── AUTO-RESTORE SESSION
+// ═══════════════════════════════════════
+window.addEventListener('load', () => {
+  const lastUser = localStorage.getItem('al_session');
+  if (lastUser) {
+    const users = Server._getUsers();
+    if (users[lastUser]) {
+      enterApp(lastUser);
+    }
+  }
+});
+
+// Persist session on login
+const _origEnterApp = enterApp;
+// patch to save session
+const __realEnter = enterApp;
+window.enterApp = function(u) {
+  localStorage.setItem('al_session', u);
+  __realEnter(u);
+};
+window.logout = function() {
+  localStorage.removeItem('al_session');
+  save();
+  currentUser = null;
+  progress = { completed: [], xp: 0, quizScores: [] };
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('auth-user').value = '';
+  document.getElementById('auth-pass').value = '';
+  document.getElementById('auth-feedback').textContent = '';
+};
+
+</script>
+</body>
+</html>
